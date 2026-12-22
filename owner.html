@@ -1,0 +1,627 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Owner Dashboard - Live Orders</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { background: #1e272e; color: #fff; margin: 0; padding: 12px 12px 30px; }
+    .header-box {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      background: #141a1f; padding: 12px 16px; border-radius: 14px;
+      margin-bottom: 12px; border: 1px solid #2f3640;
+    }
+    .logo-circle {
+      width: 50px; height: 50px; border-radius: 50%; overflow: hidden;
+      border: 2px solid #ffa801; background: #fff; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .logo-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .glow-name {
+      margin: 0; font-size: 20px; font-weight: bold; color: #fff;
+      text-shadow: 0 0 6px #ff9f1a, 0 0 14px #d35400;
+      animation: textGlow 1.8s ease-in-out infinite alternate;
+    }
+    @keyframes textGlow {
+      from { text-shadow: 0 0 5px #ff9f1a, 0 0 10px #d35400; }
+      to { text-shadow: 0 0 10px #ffd32a, 0 0 20px #ff9f1a, 0 0 28px #e67e22; }
+    }
+    .container { max-width: 600px; margin: auto; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 12px; }
+    .tab-btn {
+      flex: 1; padding: 11px; border: none; border-radius: 10px;
+      background: #2f3640; color: #b2bec3; font-size: 14px; font-weight: bold; cursor: pointer;
+    }
+    .tab-btn.active { background: #ffa801; color: #1e272e; }
+
+    .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .stat-box { background: #2f3640; padding: 10px 6px; border-radius: 10px; text-align: center; border-bottom: 3px solid #ffa801; }
+    .stat-box.green { border-bottom-color: #2ecc71; }
+    .stat-num { font-size: 18px; font-weight: bold; }
+    .stat-label { font-size: 11px; color: #b2bec3; margin-top: 2px; }
+    .controls-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .sound-btn { background: #0984e3; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: bold; cursor: pointer; }
+    .sound-btn.off { background: #636e72; }
+    .filter-select { background: #2f3640; color: #fff; border: 1px solid #4b5563; padding: 7px 10px; border-radius: 8px; font-size: 13px; }
+
+    .table-card {
+      background: #2f3640; border-radius: 12px; margin-bottom: 12px;
+      border-left: 6px solid #ffa801; overflow: hidden; box-shadow: 0 3px 10px rgba(0,0,0,0.25);
+    }
+    .table-card.served { border-left-color: #2ecc71; opacity: 0.9; }
+    .table-card.history-card { border-left-color: #3498db; }
+
+    .table-header {
+      padding: 14px; cursor: pointer; display: flex;
+      justify-content: space-between; align-items: center; user-select: none;
+    }
+    .table-header:active { background: #38414e; }
+    .th-left { display: flex; flex-direction: column; gap: 4px; }
+    .table-title { font-size: 16px; font-weight: bold; color: #fff; }
+    .cust-badge { font-size: 12px; color: #ffdd59; font-weight: bold; }
+    .table-sub { font-size: 12px; color: #d2dae2; }
+    .th-right { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 5px; }
+    .table-total { font-size: 16px; font-weight: bold; color: #2ecc71; }
+    .badge { font-size: 11px; padding: 3px 8px; border-radius: 20px; background: #ffa801; color: #1e272e; font-weight: bold; }
+    .badge.served { background: #2ecc71; color: #fff; }
+    .badge.hist { background: #3498db; color: #fff; }
+    .tap-hint { font-size: 11px; color: #aaa; }
+
+    .table-details { display: none; padding: 0 14px 14px; border-top: 1px solid #3f4854; background: #262c34; }
+    .table-card.open .table-details { display: block; }
+    .item-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed #3f4854; font-size: 14px; }
+    .item-row:last-of-type { border-bottom: none; }
+    .ir-name { font-weight: bold; color: #f5f6fa; flex: 1; }
+    .ir-qty { color: #ffa801; font-weight: bold; margin: 0 10px; }
+    .ir-price { color: #2ecc71; font-weight: bold; min-width: 55px; text-align: right; }
+    .note { color: #ffdd59; font-style: italic; font-size: 13px; background: rgba(255,221,89,0.1); padding: 6px 8px; border-radius: 6px; margin-top: 8px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .actions button { flex: 1; min-width: 95px; padding: 10px 8px; border: none; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer; }
+    .btn-serve { background: #2ecc71; color: #fff; }
+    .btn-email { background: #3498db; color: #fff; }
+    .btn-del { background: #e74c3c; color: #fff; }
+    .empty { text-align: center; color: #aaa; margin-top: 40px; font-size: 15px; line-height: 1.5; }
+
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.84);
+      z-index: 999; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-overlay.show { display: flex; }
+    .bill-modal {
+      background: #2f3640; color: #fff; width: 100%; max-width: 400px;
+      border-radius: 14px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.55);
+      max-height: 94vh; overflow-y: auto;
+    }
+
+    .receipt-capture-area { padding: 14px 8px; background: transparent; }
+    .zigzag-receipt {
+      position: relative; background: #fffdf8; color: #1e272e;
+      padding: 20px 16px; font-family: 'Courier New', Courier, monospace;
+      filter: drop-shadow(0 4px 10px rgba(0,0,0,0.35));
+    }
+    .zigzag-receipt::before, .zigzag-receipt::after {
+      content: ""; position: absolute; left: 0; width: 100%; height: 10px;
+      background-size: 16px 10px; background-repeat: repeat-x;
+    }
+    .zigzag-receipt::before {
+      top: -10px;
+      background-image: linear-gradient(135deg, transparent 50%, #fffdf8 50%), linear-gradient(225deg, transparent 50%, #fffdf8 50%);
+    }
+    .zigzag-receipt::after {
+      bottom: -10px;
+      background-image: linear-gradient(45deg, transparent 50%, #fffdf8 50%), linear-gradient(-45deg, transparent 50%, #fffdf8 50%);
+    }
+    .r-logo {
+      width: 58px; height: 58px; border-radius: 50%; object-fit: cover;
+      border: 2px solid #222; margin: 0 auto 6px; display: block; background: #fff;
+    }
+    .r-center { text-align: center; }
+    .r-title { font-size: 18px; font-weight: bold; letter-spacing: 1px; margin: 0 0 2px; color: #000; }
+    .r-sub { font-size: 11px; color: #444; margin: 1px 0; }
+    .r-gst { font-size: 11px; font-weight: bold; color: #000; margin-top: 4px; }
+    .r-divider { border: none; border-top: 1px dashed #555; margin: 8px 0; }
+    .r-meta { display: flex; justify-content: space-between; font-size: 12px; margin: 2px 0; color: #222; }
+    .r-table { width: 100%; border-collapse: collapse; font-size: 12px; margin: 6px 0; }
+    .r-table th { text-align: left; border-bottom: 1px dashed #555; padding: 4px 0; font-size: 11px; }
+    .r-table th:nth-child(2), .r-table td:nth-child(2) { text-align: center; }
+    .r-table th:nth-child(3), .r-table td:nth-child(3) { text-align: right; }
+    .r-table td { padding: 4px 0; vertical-align: top; color: #111; }
+    .r-sum-row { display: flex; justify-content: space-between; font-size: 12px; margin: 3px 0; color: #222; }
+    .r-grand { display: flex; justify-content: space-between; font-size: 15px; font-weight: bold; color: #000; margin-top: 6px; padding-top: 6px; border-top: 1px solid #000; }
+    .r-footer { text-align: center; font-size: 11px; color: #333; margin-top: 10px; line-height: 1.4; }
+
+    .email-input {
+      width: 100%; padding: 10px; border: 1px solid #576574; background: #1e272e; color: #fff;
+      border-radius: 8px; font-size: 14px; margin-bottom: 8px;
+    }
+    .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .modal-btns button {
+      padding: 10px; border: none; border-radius: 8px; font-weight: bold; font-size: 13px; cursor: pointer;
+    }
+    .m-pdf { background: #e67e22; color: #fff; }
+    .m-send { background: #0984e3; color: #fff; }
+    .m-save { background: #2ecc71; color: #fff; }
+    .m-close { background: #636e72; color: #fff; }
+    .helper-tip { font-size: 11px; color: #d2dae2; text-align: center; margin-top: 8px; line-height: 1.35; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header-box">
+    <div class="logo-circle">
+      <img src="logo.png" alt="Logo" onerror="this.style.display='none'; this.parentElement.innerHTML='🍽️'; this.parentElement.style.fontSize='24px';">
+    </div>
+    <h2 class="glow-name">My Restaurant (Owner)</h2>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabLive" onclick="switchTab('live')">🟢 Live Orders</button>
+    <button class="tab-btn" id="tabHistory" onclick="switchTab('history')">📜 Bill History</button>
+  </div>
+
+  <div id="liveSection">
+    <div class="stats-bar">
+      <div class="stat-box"><div class="stat-num" id="pendingCount">0</div><div class="stat-label">Pending Tables</div></div>
+      <div class="stat-box green"><div class="stat-num" id="servedCount">0</div><div class="stat-label">Served Tables</div></div>
+      <div class="stat-box green"><div class="stat-num" id="totalRevenue">₹0</div><div class="stat-label">Live Total</div></div>
+    </div>
+
+    <div class="controls-row">
+      <button class="sound-btn off" id="soundBtn" onclick="toggleSound()">🔇 Voice Alert: OFF</button>
+      <select class="filter-select" id="statusFilter" onchange="renderOrders()">
+        <option value="ALL">All Tables</option>
+        <option value="Pending">Pending Only</option>
+        <option value="Served">Served Only</option>
+      </select>
+    </div>
+
+    <div id="ordersList"><div class="empty">Waiting for orders...</div></div>
+  </div>
+
+  <div id="historySection" style="display:none;">
+    <div class="stats-bar" style="grid-template-columns: repeat(2, 1fr);">
+      <div class="stat-box"><div class="stat-num" id="histCount">0</div><div class="stat-label">Total Saved Bills</div></div>
+      <div class="stat-box green"><div class="stat-num" id="histRevenue">₹0</div><div class="stat-label">Total History Sales</div></div>
+    </div>
+    <input type="text" id="historySearch" class="email-input" placeholder="🔍 Customer Name, Bill No, Table, ya Email se search karein..." oninput="renderHistory()">
+    <div id="historyList"><div class="empty">Abhi koi saved bill history nahi hai.</div></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="billModal">
+  <div class="bill-modal">
+    <h3 style="margin:0 0 6px; text-align:center; color:#ffa801; font-size:16px;">Tax Invoice / Bill Preview</h3>
+    <div class="receipt-capture-area" id="receiptCapture">
+      <div class="zigzag-receipt" id="receiptPreview"></div>
+    </div>
+    <input type="email" id="customerEmail" class="email-input" placeholder="Customer Email (e.g. abc@gmail.com)">
+    <div class="modal-btns">
+      <button class="m-pdf" onclick="downloadReceiptPDF()">📄 Download PDF</button>
+      <button class="m-send" onclick="sendBillEmailWithPDF()">📧 Email + PDF</button>
+      <button class="m-save" id="saveHistBtn" onclick="saveCurrentBillToHistory()">💾 Save to History</button>
+      <button class="m-close" onclick="closeBillModal()">Close</button>
+    </div>
+    <div class="helper-tip">Note: "Email + PDF" dabane par receipt ki PDF download hogi aur Gmail khulega—wahan Attach (📎) karke bhej dein.</div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+  const RESTAURANT_NAME = "MY RESTAURANT";
+  const RESTAURANT_ADDRESS = "Main Road, Ranchi, Jharkhand";
+  const RESTAURANT_PHONE = "+91 98765 43210";
+  const RESTAURANT_GST = "20ABCDE1234F1Z5";
+  const GST_PERCENT = 5;
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyC1DJ_b5WAJ4-p2vq-j8r7ldhpQaIh1AX4",
+    authDomain: "resturent-9b7d5.firebaseapp.com",
+    databaseURL: "https://resturent-9b7d5-default-rtdb.firebaseio.com",
+    projectId: "resturent-9b7d5",
+    storageBucket: "resturent-9b7d5.firebasestorage.app",
+    messagingSenderId: "397706889512",
+    appId: "1:397706889512:web:a5baba17a0bea13549e81d"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  const ordersList = document.getElementById('ordersList');
+  let allOrders = {};
+  let allHistory = {};
+  let groupedData = {};
+  let soundEnabled = false;
+  let knownKeys = null;
+  let lastSpokenTable = "";
+  let lastSpokenTime = 0;
+  const openTables = {};
+  const openHist = {};
+  let activeBillObj = null;
+  let isViewingHistoryBill = false;
+
+  function switchTab(tab) {
+    document.getElementById('tabLive').classList.toggle('active', tab === 'live');
+    document.getElementById('tabHistory').classList.toggle('active', tab === 'history');
+    document.getElementById('liveSection').style.display = tab === 'live' ? 'block' : 'none';
+    document.getElementById('historySection').style.display = tab === 'history' ? 'block' : 'none';
+  }
+
+  function speakAlert(text) {
+    if (!soundEnabled || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const speech = new SpeechSynthesisUtterance(text);
+      speech.lang = "hi-IN";
+      speech.rate = 0.95;
+      window.speechSynthesis.speak(speech);
+    } catch (e) {}
+  }
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    const btn = document.getElementById('soundBtn');
+    btn.classList.toggle('off', !soundEnabled);
+    btn.innerText = soundEnabled ? "🔔 Voice Alert: ON" : "🔇 Voice Alert: OFF";
+    if (soundEnabled) speakAlert("Voice alert chalu hai");
+  }
+
+  db.ref('orders').on('value', (snapshot) => {
+    allOrders = snapshot.val() || {};
+    const keys = Object.keys(allOrders);
+    if (knownKeys !== null) {
+      const newKeys = keys.filter(k => !knownKeys.has(k));
+      if (newKeys.length > 0) {
+        const latestKey = newKeys[newKeys.length - 1];
+        const tableNo = allOrders[latestKey].tableNo || "Unknown";
+        const now = Date.now();
+        if (tableNo !== lastSpokenTable || (now - lastSpokenTime) > 4000) {
+          lastSpokenTable = tableNo;
+          lastSpokenTime = now;
+          speakAlert("Order prapt hua, " + tableNo);
+        }
+      }
+    }
+    knownKeys = new Set(keys);
+    renderOrders();
+  });
+
+  db.ref('bill_history').on('value', (snapshot) => {
+    allHistory = snapshot.val() || {};
+    renderHistory();
+  });
+
+  function toggleTable(tableNo) {
+    openTables[tableNo] = !openTables[tableNo];
+    const card = document.getElementById('card-' + tableNo.replace(/\s+/g, '_'));
+    if (card) card.classList.toggle('open', openTables[tableNo]);
+  }
+
+  function toggleHist(id) {
+    openHist[id] = !openHist[id];
+    const card = document.getElementById('hcard-' + id);
+    if (card) card.classList.toggle('open', openHist[id]);
+  }
+
+  function renderOrders() {
+    const filter = document.getElementById('statusFilter').value;
+    ordersList.innerHTML = "";
+    groupedData = {};
+    let totalRevenue = 0;
+
+    Object.keys(allOrders).forEach(key => {
+      const o = allOrders[key];
+      const t = o.tableNo || "Unknown";
+      if (!groupedData[t]) {
+        groupedData[t] = { tableNo: t, customerName: "Guest", items: [], totalQty: 0, totalBill: 0, latestTime: o.time, latestTs: o.timestamp || 0, hasPending: false, notes: [] };
+      }
+      groupedData[t].items.push({ key, ...o });
+      groupedData[t].totalQty += Number(o.qty) || 0;
+      groupedData[t].totalBill += Number(o.total) || 0;
+      totalRevenue += Number(o.total) || 0;
+      if (o.status !== "Served") groupedData[t].hasPending = true;
+      if (o.customerName && o.customerName !== "Guest") groupedData[t].customerName = o.customerName;
+      if ((o.timestamp || 0) >= groupedData[t].latestTs) {
+        groupedData[t].latestTs = o.timestamp || 0;
+        groupedData[t].latestTime = o.time;
+      }
+      if (o.note && !groupedData[t].notes.includes(o.note)) groupedData[t].notes.push(o.note);
+    });
+
+    const tableList = Object.values(groupedData).sort((a, b) => b.latestTs - a.latestTs);
+    let pendingTables = 0, servedTables = 0;
+    tableList.forEach(g => g.hasPending ? pendingTables++ : servedTables++);
+
+    document.getElementById('pendingCount').innerText = pendingTables;
+    document.getElementById('servedCount').innerText = servedTables;
+    document.getElementById('totalRevenue').innerText = `₹${totalRevenue}`;
+
+    const filtered = tableList.filter(g => {
+      if (filter === "Pending") return g.hasPending;
+      if (filter === "Served") return !g.hasPending;
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      ordersList.innerHTML = '<div class="empty">Abhi koi live order nahi hai.</div>';
+      return;
+    }
+
+    filtered.forEach(g => {
+      const safeId = g.tableNo.replace(/\s+/g, '_');
+      const isOpen = !!openTables[g.tableNo];
+      const statusText = g.hasPending ? "Pending" : "Served";
+
+      const itemsHtml = g.items.map(it => `
+        <div class="item-row">
+          <span class="ir-name">${it.itemName}</span>
+          <span class="ir-qty">× ${it.qty}</span>
+          <span class="ir-price">₹${it.total}</span>
+        </div>
+      `).join('');
+
+      const noteHtml = g.notes.length ? `<div class="note">Note: ${g.notes.join(' | ')}</div>` : '';
+      const keysStr = g.items.map(it => it.key).join(',');
+
+      const card = document.createElement('div');
+      card.className = 'table-card' + (!g.hasPending ? ' served' : '') + (isOpen ? ' open' : '');
+      card.id = 'card-' + safeId;
+      card.innerHTML = `
+        <div class="table-header" onclick="toggleTable('${g.tableNo}')">
+          <div class="th-left">
+            <span class="table-title">${g.tableNo}</span>
+            <span class="cust-badge">👤 ${g.customerName}</span>
+            <span class="table-sub">${g.totalQty} Items &nbsp;•&nbsp; ${g.latestTime}</span>
+            <span class="tap-hint">Details dekhne ke liye tap karein ▾</span>
+          </div>
+          <div class="th-right">
+            <span class="badge ${!g.hasPending ? 'served' : ''}">${statusText}</span>
+            <span class="table-total">₹${g.totalBill}</span>
+          </div>
+        </div>
+        <div class="table-details">
+          ${itemsHtml}
+          ${noteHtml}
+          <div class="actions">
+            ${g.hasPending ? `<button class="btn-serve" onclick="markTableServed('${keysStr}')">Mark Served</button>` : ''}
+            <button class="btn-email" onclick="openLiveBill('${g.tableNo}')">🧾 Bill / PDF</button>
+            <button class="btn-del" onclick="deleteTable('${g.tableNo}', '${keysStr}')">Clear</button>
+          </div>
+        </div>
+      `;
+      ordersList.appendChild(card);
+    });
+  }
+
+  function renderHistory() {
+    const listEl = document.getElementById('historyList');
+    const q = (document.getElementById('historySearch').value || "").toLowerCase().trim();
+    const entries = Object.keys(allHistory).map(id => ({ id, ...allHistory[id] })).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+
+    let totalSales = 0;
+    entries.forEach(b => totalSales += Number(b.grandTotal) || 0);
+    document.getElementById('histCount').innerText = entries.length;
+    document.getElementById('histRevenue').innerText = `₹${totalSales}`;
+
+    const filtered = entries.filter(b => {
+      if (!q) return true;
+      return (b.billNo || "").toLowerCase().includes(q) ||
+             (b.customerName || "").toLowerCase().includes(q) ||
+             (b.tableNo || "").toLowerCase().includes(q) ||
+             (b.customerEmail || "").toLowerCase().includes(q) ||
+             (b.date || "").toLowerCase().includes(q);
+    });
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<div class="empty">Koi bill history nahi mili.</div>';
+      return;
+    }
+
+    listEl.innerHTML = "";
+    filtered.forEach(b => {
+      const isOpen = !!openHist[b.id];
+      const itemsHtml = (b.items || []).map(it => `
+        <div class="item-row">
+          <span class="ir-name">${it.itemName}</span>
+          <span class="ir-qty">× ${it.qty}</span>
+          <span class="ir-price">₹${it.total}</span>
+        </div>
+      `).join('');
+
+      const card = document.createElement('div');
+      card.className = 'table-card history-card' + (isOpen ? ' open' : '');
+      card.id = 'hcard-' + b.id;
+      card.innerHTML = `
+        <div class="table-header" onclick="toggleHist('${b.id}')">
+          <div class="th-left">
+            <span class="table-title">${b.billNo} — ${b.tableNo}</span>
+            <span class="cust-badge">👤 ${b.customerName || "Guest"}</span>
+            <span class="table-sub">${b.date} • ${b.time} ${b.customerEmail ? '• ' + b.customerEmail : ''}</span>
+            <span class="tap-hint">Bill details ke liye tap karein ▾</span>
+          </div>
+          <div class="th-right">
+            <span class="badge hist">SAVED</span>
+            <span class="table-total">₹${b.grandTotal}</span>
+          </div>
+        </div>
+        <div class="table-details">
+          ${itemsHtml}
+          <div class="actions">
+            <button class="btn-email" onclick="openHistoryBill('${b.id}')">🧾 View / PDF</button>
+            <button class="btn-del" onclick="deleteHistoryBill('${b.id}', '${b.billNo}')">Delete Forever</button>
+          </div>
+        </div>
+      `;
+      listEl.appendChild(card);
+    });
+  }
+
+  function buildReceiptObjFromLive(g) {
+    const subtotal = g.totalBill;
+    const halfGstRate = GST_PERCENT / 2;
+    const cgst = (subtotal * halfGstRate) / 100;
+    const sgst = (subtotal * halfGstRate) / 100;
+    const grandTotal = Math.round(subtotal + cgst + sgst);
+    return {
+      billNo: "INV-" + String(Date.now()).slice(-5),
+      tableNo: g.tableNo,
+      customerName: g.customerName || "Guest",
+      date: new Date().toLocaleDateString('en-IN'),
+      time: g.latestTime,
+      items: g.items.map(it => ({ itemName: it.itemName, qty: it.qty, total: it.total })),
+      totalQty: g.totalQty,
+      subtotal,
+      gstPercent: GST_PERCENT,
+      cgst,
+      sgst,
+      grandTotal,
+      notes: g.notes || [],
+      customerEmail: "",
+      timestamp: Date.now()
+    };
+  }
+
+  function renderBillPreview(bill) {
+    const halfGstRate = (bill.gstPercent ?? GST_PERCENT) / 2;
+    const rowsHtml = (bill.items || []).map(it => `
+      <tr><td>${it.itemName}</td><td>${it.qty}</td><td>₹${Number(it.total).toFixed(2)}</td></tr>
+    `).join('');
+
+    const gstHtml = (bill.gstPercent ?? GST_PERCENT) > 0 ? `
+      <div class="r-sum-row"><span>CGST (${halfGstRate}%)</span><span>₹${Number(bill.cgst).toFixed(2)}</span></div>
+      <div class="r-sum-row"><span>SGST (${halfGstRate}%)</span><span>₹${Number(bill.sgst).toFixed(2)}</span></div>
+    ` : '';
+
+    const noteHtml = (bill.notes && bill.notes.length) ? `<div class="r-sub" style="margin-top:6px;"><b>Note:</b> ${bill.notes.join(', ')}</div>` : '';
+
+    document.getElementById('receiptPreview').innerHTML = `
+      <div class="r-center">
+        <img src="logo.png" alt="Logo" class="r-logo" onerror="this.style.display='none';">
+        <div class="r-title">${RESTAURANT_NAME}</div>
+        <div class="r-sub">${RESTAURANT_ADDRESS}</div>
+        <div class="r-sub">Ph: ${RESTAURANT_PHONE}</div>
+        <div class="r-gst">GSTIN: ${RESTAURANT_GST}</div>
+        <div class="r-sub" style="margin-top:4px; font-weight:bold;">*** TAX INVOICE ***</div>
+      </div>
+      <hr class="r-divider">
+      <div class="r-meta"><span>Bill No: ${bill.billNo}</span><span>${bill.date}</span></div>
+      <div class="r-meta"><span><b>Customer:</b> ${bill.customerName || "Guest"}</span></div>
+      <div class="r-meta"><span><b>${bill.tableNo}</b></span><span>Time: ${bill.time}</span></div>
+      <hr class="r-divider">
+      <table class="r-table">
+        <thead><tr><th>ITEM</th><th>QTY</th><th>AMT</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+      <hr class="r-divider">
+      <div class="r-sum-row"><span>Subtotal (${bill.totalQty} Items)</span><span>₹${Number(bill.subtotal).toFixed(2)}</span></div>
+      ${gstHtml}
+      <div class="r-grand"><span>GRAND TOTAL</span><span>₹${bill.grandTotal}.00</span></div>
+      ${noteHtml}
+      <div class="r-footer">
+        --------------------------------<br>
+        Thank You! Visit Again 🙏<br>
+        <i>Inclusive of applicable taxes</i>
+      </div>
+    `;
+  }
+
+  function openLiveBill(tableNo) {
+    const g = groupedData[tableNo];
+    if (!g) return;
+    isViewingHistoryBill = false;
+    activeBillObj = buildReceiptObjFromLive(g);
+    document.getElementById('customerEmail').value = "";
+    document.getElementById('saveHistBtn').style.display = "inline-block";
+    renderBillPreview(activeBillObj);
+    document.getElementById('billModal').classList.add('show');
+  }
+
+  function openHistoryBill(id) {
+    const b = allHistory[id];
+    if (!b) return;
+    isViewingHistoryBill = true;
+    activeBillObj = { ...b };
+    document.getElementById('customerEmail').value = b.customerEmail || "";
+    document.getElementById('saveHistBtn').style.display = "none";
+    renderBillPreview(activeBillObj);
+    document.getElementById('billModal').classList.add('show');
+  }
+
+  function closeBillModal() {
+    document.getElementById('billModal').classList.remove('show');
+  }
+
+  function saveCurrentBillToHistory(silent) {
+    if (!activeBillObj || isViewingHistoryBill) return;
+    activeBillObj.customerEmail = document.getElementById('customerEmail').value.trim();
+    db.ref('bill_history').push(activeBillObj).then(() => {
+      isViewingHistoryBill = true;
+      document.getElementById('saveHistBtn').style.display = "none";
+      if (!silent) alert("✅ Bill permanent History mein save ho gaya!");
+    });
+  }
+
+  async function downloadReceiptPDF() {
+    if (!activeBillObj) return;
+    if (!isViewingHistoryBill) saveCurrentBillToHistory(true);
+
+    const el = document.getElementById('receiptCapture');
+    try {
+      const canvas = await html2canvas(el, { scale: 2.5, backgroundColor: '#1e272e', useCORS: true });
+      const imgData = canvas.toDataURL('image/png');
+      const { jsPDF } = window.jspdf;
+      const pdfWidth = 80;
+      const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+      const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: [pdfWidth, pdfHeight] });
+      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
+      pdf.save(`${activeBillObj.billNo}_${activeBillObj.customerName || activeBillObj.tableNo}.pdf`);
+    } catch (e) {
+      alert("PDF banate waqt error aaya: " + e.message);
+    }
+  }
+
+  async function sendBillEmailWithPDF() {
+    if (!activeBillObj) return;
+    const email = document.getElementById('customerEmail').value.trim();
+    activeBillObj.customerEmail = email;
+    if (!isViewingHistoryBill) saveCurrentBillToHistory(true);
+
+    await downloadReceiptPDF();
+
+    const subject = encodeURIComponent(`${RESTAURANT_NAME} - Tax Invoice ${activeBillObj.billNo} (${activeBillObj.customerName || activeBillObj.tableNo}) - ₹${activeBillObj.grandTotal}`);
+    const body = encodeURIComponent(
+      `Namaste ${activeBillObj.customerName || ""},\n\n${RESTAURANT_NAME} se aapka bill (${activeBillObj.billNo}) - Total: ₹${activeBillObj.grandTotal}.00.\nKripya attached PDF receipt dekhein.\n\nThank You! Visit Again 🙏`
+    );
+    setTimeout(() => {
+      window.location.href = `mailto:${email}?subject=${subject}&body=${body}`;
+    }, 600);
+  }
+
+  function markTableServed(keysStr) {
+    const updates = {};
+    keysStr.split(',').forEach(k => { updates['orders/' + k + '/status'] = "Served"; });
+    db.ref().update(updates);
+  }
+
+  function deleteTable(tableNo, keysStr) {
+    if (confirm(tableNo + " ko Live Orders se hatana hai? (Saved history safe rahegi)")) {
+      const updates = {};
+      keysStr.split(',').forEach(k => { updates['orders/' + k] = null; });
+      db.ref().update(updates);
+    }
+  }
+
+  function deleteHistoryBill(id, billNo) {
+    if (confirm(billNo + " ko History se HAMESHA ke liye delete karna hai?")) {
+      db.ref('bill_history/' + id).remove();
+    }
+  }
+</script>
+</body>
+</html>
