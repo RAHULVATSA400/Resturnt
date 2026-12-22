@@ -1,0 +1,237 @@
+<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Waiter Menu App</title>
+  <style>
+    * { box-sizing: border-box; font-family: Arial, sans-serif; }
+    body { background: #f4f6f9; margin: 0; padding: 12px 12px 110px; }
+
+    .header-box {
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      background: #1e272e; padding: 12px 16px; border-radius: 14px;
+      margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    }
+    .logo-circle {
+      width: 52px; height: 52px; border-radius: 50%; overflow: hidden;
+      border: 2px solid #ffa801; background: #fff; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 0 10px rgba(255, 168, 1, 0.55);
+    }
+    .logo-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .glow-name {
+      margin: 0; font-size: 22px; font-weight: bold; color: #fff;
+      text-shadow: 0 0 6px #ff9f1a, 0 0 14px #d35400;
+      animation: textGlow 1.8s ease-in-out infinite alternate;
+    }
+    @keyframes textGlow {
+      from { text-shadow: 0 0 5px #ff9f1a, 0 0 10px #d35400; }
+      to { text-shadow: 0 0 10px #ffd32a, 0 0 20px #ff9f1a, 0 0 30px #e67e22; }
+    }
+
+    .top-bar { background: #fff; padding: 12px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 14px; }
+    label { font-weight: bold; font-size: 13px; color: #444; display: block; margin-bottom: 5px; }
+    select, input, textarea { width: 100%; padding: 9px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; margin-bottom: 8px; }
+
+    .menu-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .item-box {
+      background: #fff; border-radius: 12px; overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: flex; flex-direction: column;
+      border: 2px solid transparent; transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    .item-box.selected-card { border-color: #27ae60; box-shadow: 0 4px 14px rgba(39,174,96,0.28); }
+    .item-box.pop { animation: cardPop 0.3s ease; }
+    @keyframes cardPop { 0% { transform: scale(1); } 50% { transform: scale(0.95); } 100% { transform: scale(1); } }
+    .item-box img { width: 100%; height: 115px; object-fit: cover; display: block; background: #eee; }
+    .qty-box { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px 4px; }
+    .qty-btn { width: 32px; height: 32px; border: none; border-radius: 8px; background: #d35400; color: #fff; font-size: 18px; font-weight: bold; cursor: pointer; }
+    .qty-val { font-size: 15px; font-weight: bold; min-width: 24px; text-align: center; }
+    .item-info { padding: 4px 10px 8px; text-align: center; }
+    .item-name { font-weight: bold; font-size: 14px; color: #222; margin-bottom: 2px; }
+    .item-price { font-size: 13px; color: #27ae60; font-weight: bold; }
+
+    .selected-section { background: #fff; border-radius: 12px; padding: 12px; margin-top: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: none; }
+    .selected-section h3 { margin: 0 0 10px; font-size: 16px; color: #2c3e50; border-bottom: 1px solid #eee; padding-bottom: 6px; }
+    .selected-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 4px; border-bottom: 1px dashed #e0e0e0; font-size: 14px; }
+    .selected-row:last-child { border-bottom: none; }
+    .sel-name { font-weight: bold; flex: 1; }
+    .sel-qty { color: #555; margin: 0 10px; font-weight: bold; }
+    .sel-price { color: #27ae60; font-weight: bold; min-width: 55px; text-align: right; }
+    .sel-remove { background: #e74c3c; color: #fff; border: none; border-radius: 6px; padding: 4px 8px; margin-left: 8px; cursor: pointer; }
+
+    .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; padding: 12px 15px; box-shadow: 0 -2px 10px rgba(0,0,0,0.12); display: flex; align-items: center; justify-content: space-between; }
+    .summary { font-size: 14px; font-weight: bold; color: #333; }
+    .send-btn { padding: 12px 18px; background: #27ae60; color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; }
+    .send-btn:disabled { background: #95a5a6; }
+    .msg { text-align: center; font-weight: bold; margin: 8px 0; font-size: 14px; }
+  </style>
+</head>
+<body>
+
+  <div class="header-box">
+    <div class="logo-circle">
+      <img src="logo.png" alt="Logo" onerror="this.style.display='none'; this.parentElement.innerHTML='🍽️'; this.parentElement.style.fontSize='26px';">
+    </div>
+    <h2 class="glow-name">My Restaurant</h2>
+  </div>
+
+  <div class="top-bar">
+    <label>Table Number</label>
+    <select id="tableNo">
+      <option value="Table 1">Table 1</option>
+      <option value="Table 2">Table 2</option>
+      <option value="Table 3">Table 3</option>
+      <option value="Table 4">Table 4</option>
+      <option value="Table 5">Table 5</option>
+      <option value="Parcel">Parcel / Takeaway</option>
+    </select>
+
+    <label>Customer Name</label>
+    <input type="text" id="customerName" placeholder="e.g. Rahul Kumar">
+
+    <label>Special Note (Optional)</label>
+    <textarea id="note" rows="1" placeholder="e.g. Kam mirch, jaldi dena..."></textarea>
+  </div>
+
+  <div class="msg" id="statusMsg"></div>
+  <div class="menu-grid" id="menuGrid"></div>
+
+  <div class="selected-section" id="selectedSection">
+    <h3>Selected Order List</h3>
+    <div id="selectedList"></div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="summary" id="cartSummary">0 Items | ₹0</div>
+    <button class="send-btn" id="sendBtn" onclick="sendOrder()" disabled>Send Order</button>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyC1DJ_b5WAJ4-p2vq-j8r7ldhpQaIh1AX4",
+      authDomain: "resturent-9b7d5.firebaseapp.com",
+      databaseURL: "https://resturent-9b7d5-default-rtdb.firebaseio.com",
+      projectId: "resturent-9b7d5",
+      storageBucket: "resturent-9b7d5.firebasestorage.app",
+      messagingSenderId: "397706889512",
+      appId: "1:397706889512:web:a5baba17a0bea13549e81d"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const MENU_ITEMS = [
+      { id: 1, name: "Paneer Butter Masala", price: 220, photo: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=400&q=80" },
+      { id: 2, name: "Butter Naan", price: 40, photo: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400&q=80" },
+      { id: 3, name: "Veg Biryani", price: 180, photo: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=400&q=80" },
+      { id: 4, name: "Chicken Tikka", price: 260, photo: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=400&q=80" },
+      { id: 5, name: "Cold Coffee", price: 90, photo: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&q=80" },
+      { id: 6, name: "Masala Dosa", price: 120, photo: "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=400&q=80" }
+    ];
+
+    const cart = {};
+
+    function renderMenu() {
+      const grid = document.getElementById('menuGrid');
+      grid.innerHTML = "";
+      MENU_ITEMS.forEach(item => {
+        const qty = cart[item.id] || 0;
+        const box = document.createElement('div');
+        box.className = 'item-box' + (qty > 0 ? ' selected-card' : '');
+        box.id = 'card-' + item.id;
+        box.innerHTML = `
+          <img src="${item.photo}" alt="${item.name}">
+          <div class="qty-box">
+            <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
+            <span class="qty-val" id="qty-${item.id}">${qty}</span>
+            <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+          </div>
+          <div class="item-info">
+            <div class="item-name">${item.name}</div>
+            <div class="item-price">₹${item.price}</div>
+          </div>
+        `;
+        grid.appendChild(box);
+      });
+    }
+
+    function changeQty(id, delta) {
+      const newQty = (cart[id] || 0) + delta;
+      cart[id] = newQty < 0 ? 0 : newQty;
+      document.getElementById('qty-' + id).innerText = cart[id];
+      const card = document.getElementById('card-' + id);
+      card.classList.toggle('selected-card', cart[id] > 0);
+      card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+      updateSummaryAndList();
+    }
+
+    function removeItem(id) {
+      cart[id] = 0;
+      document.getElementById('qty-' + id).innerText = 0;
+      document.getElementById('card-' + id).classList.remove('selected-card');
+      updateSummaryAndList();
+    }
+
+    function updateSummaryAndList() {
+      let totalItems = 0, totalPrice = 0;
+      const listEl = document.getElementById('selectedList');
+      listEl.innerHTML = "";
+      MENU_ITEMS.forEach(item => {
+        const q = cart[item.id] || 0;
+        if (q > 0) {
+          totalItems += q;
+          totalPrice += q * item.price;
+          const row = document.createElement('div');
+          row.className = 'selected-row';
+          row.innerHTML = `<span class="sel-name">${item.name}</span><span class="sel-qty">× ${q}</span><span class="sel-price">₹${q * item.price}</span><button class="sel-remove" onclick="removeItem(${item.id})">×</button>`;
+          listEl.appendChild(row);
+        }
+      });
+      document.getElementById('selectedSection').style.display = totalItems > 0 ? 'block' : 'none';
+      document.getElementById('cartSummary').innerText = `${totalItems} Items | ₹${totalPrice}`;
+      document.getElementById('sendBtn').disabled = totalItems === 0;
+    }
+
+    function sendOrder() {
+      const msgEl = document.getElementById('statusMsg');
+      const tableNo = document.getElementById('tableNo').value;
+      const customerName = document.getElementById('customerName').value.trim();
+      const note = document.getElementById('note').value.trim();
+      const timeStr = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      const selected = MENU_ITEMS.filter(item => (cart[item.id] || 0) > 0);
+      if (selected.length === 0) return;
+
+      const promises = selected.map(item => db.ref('orders').push({
+        tableNo,
+        customerName: customerName || "Guest",
+        itemName: item.name,
+        qty: cart[item.id],
+        price: item.price,
+        total: cart[item.id] * item.price,
+        note,
+        status: "Pending",
+        time: timeStr,
+        timestamp: Date.now()
+      }));
+
+      Promise.all(promises)
+        .then(() => {
+          msgEl.style.color = "#27ae60";
+          msgEl.innerText = "✅ Order owner ko bhej diya gaya!";
+          MENU_ITEMS.forEach(item => cart[item.id] = 0);
+          document.getElementById('customerName').value = "";
+          document.getElementById('note').value = "";
+          renderMenu(); updateSummaryAndList();
+          setTimeout(() => msgEl.innerText = "", 3000);
+        })
+        .catch(err => alert("Firebase Error: " + err.message));
+    }
+
+    renderMenu();
+  </script>
+</body>
+</html>
