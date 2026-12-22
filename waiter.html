@@ -1,33 +1,41 @@
-<meta name='viewport' content='width=device-width, initial-scale=1'/><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Waiter Menu App</title>
+  <title>Haveli Food Menu - Waiter App</title>
   <style>
     * { box-sizing: border-box; font-family: Arial, sans-serif; }
     body { background: #f4f6f9; margin: 0; padding: 12px 12px 110px; }
 
     .header-box {
-      display: flex; align-items: center; justify-content: center; gap: 12px;
-      background: #1e272e; padding: 12px 16px; border-radius: 14px;
-      margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+      text-align: center;
+      background: #1e272e;
+      padding: 16px 12px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+      border-bottom: 3px solid #ffa801;
     }
-    .logo-circle {
-      width: 52px; height: 52px; border-radius: 50%; overflow: hidden;
-      border: 2px solid #ffa801; background: #fff; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center;
-      box-shadow: 0 0 10px rgba(255, 168, 1, 0.55);
+    .restaurant-title {
+      font-size: 24px;
+      font-weight: bold;
+      color: #ffa801;
+      margin: 0;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.4);
+      letter-spacing: 1px;
     }
-    .logo-circle img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .glow-name {
-      margin: 0; font-size: 22px; font-weight: bold; color: #fff;
-      text-shadow: 0 0 6px #ff9f1a, 0 0 14px #d35400;
-      animation: textGlow 1.8s ease-in-out infinite alternate;
-    }
-    @keyframes textGlow {
-      from { text-shadow: 0 0 5px #ff9f1a, 0 0 10px #d35400; }
-      to { text-shadow: 0 0 10px #ffd32a, 0 0 20px #ff9f1a, 0 0 30px #e67e22; }
+    .restaurant-subtitle {
+      background: #e74c3c;
+      color: #fff;
+      display: inline-block;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 3px 14px;
+      border-radius: 20px;
+      margin-top: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
     }
 
     .top-bar { background: #fff; padding: 12px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.08); margin-bottom: 14px; }
@@ -46,10 +54,46 @@
     .item-box img { width: 100%; height: 115px; object-fit: cover; display: block; background: #eee; }
     .qty-box { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px 4px; }
     .qty-btn { width: 32px; height: 32px; border: none; border-radius: 8px; background: #d35400; color: #fff; font-size: 18px; font-weight: bold; cursor: pointer; }
+    .qty-btn:active { background: #ba4a00; }
     .qty-val { font-size: 15px; font-weight: bold; min-width: 24px; text-align: center; }
-    .item-info { padding: 4px 10px 8px; text-align: center; }
-    .item-name { font-weight: bold; font-size: 14px; color: #222; margin-bottom: 2px; }
+    .item-info { padding: 4px 10px 10px; text-align: center; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .item-name { font-weight: bold; font-size: 13px; color: #222; margin-bottom: 4px; line-height: 1.3; }
+    .item-bottom-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 2px;
+    }
     .item-price { font-size: 13px; color: #27ae60; font-weight: bold; }
+
+    /* Veg / Non-Veg Official Style Mark */
+    .diet-mark {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #fff;
+    }
+    .diet-mark.veg { border: 1.5px solid #27ae60; }
+    .diet-mark.veg::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #27ae60;
+    }
+    .diet-mark.nonveg { border: 1.5px solid #e74c3c; }
+    .diet-mark.nonveg::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #e74c3c;
+    }
 
     .selected-section { background: #fff; border-radius: 12px; padding: 12px; margin-top: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: none; }
     .selected-section h3 { margin: 0 0 10px; font-size: 16px; color: #2c3e50; border-bottom: 1px solid #eee; padding-bottom: 6px; }
@@ -60,7 +104,7 @@
     .sel-price { color: #27ae60; font-weight: bold; min-width: 55px; text-align: right; }
     .sel-remove { background: #e74c3c; color: #fff; border: none; border-radius: 6px; padding: 4px 8px; margin-left: 8px; cursor: pointer; }
 
-    .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; padding: 12px 15px; box-shadow: 0 -2px 10px rgba(0,0,0,0.12); display: flex; align-items: center; justify-content: space-between; }
+    .bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; padding: 12px 15px; box-shadow: 0 -2px 10px rgba(0,0,0,0.12); display: flex; align-items: center; justify-content: space-between; z-index: 99; }
     .summary { font-size: 14px; font-weight: bold; color: #333; }
     .send-btn { padding: 12px 18px; background: #27ae60; color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; }
     .send-btn:disabled { background: #95a5a6; }
@@ -70,10 +114,8 @@
 <body>
 
   <div class="header-box">
-    <div class="logo-circle">
-      <img src="logo.png" alt="Logo" onerror="this.style.display='none'; this.parentElement.innerHTML='🍽️'; this.parentElement.style.fontSize='26px';">
-    </div>
-    <h2 class="glow-name">My Restaurant</h2>
+    <div class="restaurant-title">Haveli Food MENU</div>
+    <div class="restaurant-subtitle">Haveli Indian Veg.</div>
   </div>
 
   <div class="top-bar">
@@ -88,7 +130,7 @@
     </select>
 
     <label>Customer Name</label>
-    <input type="text" id="customerName" placeholder="e.g. Rahul Kumar">
+    <input type="text" id="customerName" placeholder="Customer Name (e.g. Rahul Kumar)">
 
     <label>Special Note (Optional)</label>
     <textarea id="note" rows="1" placeholder="e.g. Kam mirch, jaldi dena..."></textarea>
@@ -124,13 +166,30 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
+    // ALL 22 ITEMS WITH MATCHING DISH PHOTOS & VEG/NON-VEG MARK (isVeg: true = Green, false = Red)
     const MENU_ITEMS = [
-      { id: 1, name: "Paneer Butter Masala", price: 220, photo: "https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=400&q=80" },
-      { id: 2, name: "Butter Naan", price: 40, photo: "https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400&q=80" },
-      { id: 3, name: "Veg Biryani", price: 180, photo: "https://images.unsplash.com/photo-1563379091339-03b21ab4a4f8?w=400&q=80" },
-      { id: 4, name: "Chicken Tikka", price: 260, photo: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?w=400&q=80" },
-      { id: 5, name: "Cold Coffee", price: 90, photo: "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&q=80" },
-      { id: 6, name: "Masala Dosa", price: 120, photo: "https://images.unsplash.com/photo-1668236543090-82eba5ee5976?w=400&q=80" }
+      { id: 1,  name: "Paneer Butter Masala (F.P.)", price: 130, isVeg: true, photo: "https://www.indianhealthyrecipes.com/wp-content/uploads/2023/07/paneer-butter-masala-recipe.jpg" },
+      { id: 2,  name: "Paneer Butter Masala (H.P.)", price: 85,  isVeg: true, photo: "https://www.indianhealthyrecipes.com/wp-content/uploads/2023/07/paneer-butter-masala-recipe.jpg" },
+      { id: 3,  name: "Paneer Masala (F.P.)",        price: 130, isVeg: true, photo: "https://www.indianhealthyrecipes.com/wp-content/uploads/2022/04/kadai-paneer-recipe.jpg" },
+      { id: 4,  name: "Paneer Masala (H.P.)",        price: 85,  isVeg: true, photo: "https://www.indianhealthyrecipes.com/wp-content/uploads/2022/04/kadai-paneer-recipe.jpg" },
+      { id: 5,  name: "Paneer Chatpata",             price: 150, isVeg: true, photo: "https://www.indianhealthyrecipes.com/wp-content/uploads/2022/06/paneer-tikka-masala.jpg" },
+      { id: 6,  name: "Paneer Karahi",               price: 160, isVeg: true, photo: "https://www.indianhealthyrecipes.com/wp-content/uploads/2022/04/kadai-paneer-recipe.jpg" },
+      { id: 7,  name: "Paneer Pasanda",              price: 140, isVeg: true, photo: "https://www.indianhealthyrecipes.com/wp-content/uploads/2022/02/shahi-paneer-recipe.jpg" },
+      { id: 8,  name: "Paneer Do Pyaja",             price: 150, isVeg: true, photo: "https://www.indianhealthyrecipes.com/wp-content/uploads/2022/01/paneer-do-pyaza.jpg" },
+      { id: 9,  name: "Sahi Paneer",                 price: 140, isVeg: true, photo: "https://www.indianhealthyrecipes.com/wp-content/uploads/2022/02/shahi-paneer-recipe.jpg" },
+      { id: 10, name: "Mix Veg.",                    price: 110, isVeg: true, photo: "https://www.indianhealthyrecipes.com/wp-content/uploads/2023/07/mix-veg-recipe.jpg" },
+      { id: 11, name: "Veg Do Pyaja",                price: 120, isVeg: true, photo: "https://www.indianhealthyrecipes.com/wp-content/uploads/2023/07/mix-veg-recipe.jpg" },
+      { id: 12, name: "Paneer Bhujia",               price: 110, isVeg: true, photo: "https://www.indianhealthyrecipes.com/wp-content/uploads/2021/05/paneer-bhurji-recipe.jpg" },
+      { id: 13, name: "Aloo Gobhi Bhujia",           price: 100, isVeg: true, photo: "https://www.indianhealthyrecipes.com/wp-content/uploads/2022/03/aloo-gobi-recipe.jpg" },
+      { id: 14, name: "Paneer Makhani",              price: 160, isVeg: true, photo: "https://www.indianhealthyrecipes.com/wp-content/uploads/2023/07/paneer-butter-masala-recipe.jpg" },
+      { id: 15, name: "Paneer Kofta",                price: 180, isVeg: true, photo: "https://www.indianhealthyrecipes.com/wp-content/uploads/2022/06/malai-kofta-recipe.jpg" },
+      { id: 16, name: "Malai Kofta",                 price: 180, isVeg: true, photo: "https://www.indianhealthyrecipes.com/wp-content/uploads/2022/06/malai-kofta-recipe.jpg" },
+      { id: 17, name: "Veg Kofta",                   price: 160, isVeg: true, photo: "https://www.indianhealthyrecipes.com/wp-content/uploads/2022/06/malai-kofta-recipe.jpg" },
+      { id: 18, name: "Mushroom Masala",             price: 130, isVeg: true, photo: "https://www.indianhealthyrecipes.com/wp-content/uploads/2021/08/mushroom-masala-recipe.jpg" },
+      { id: 19, name: "Mushroom Do Pyaja",           price: 140, isVeg: true, photo: "https://www.indianhealthyrecipes.com/wp-content/uploads/2021/08/mushroom-masala-recipe.jpg" },
+      { id: 20, name: "Paneer Mushroom Masala",      price: 160, isVeg: true, photo: "https://www.indianhealthyrecipes.com/wp-content/uploads/2021/08/mushroom-masala-recipe.jpg" },
+      { id: 21, name: "Aloo Gobhi Masala",           price: 80,  isVeg: true, photo: "https://www.indianhealthyrecipes.com/wp-content/uploads/2022/03/aloo-gobi-recipe.jpg" },
+      { id: 22, name: "Paneer Kima",                 price: 140, isVeg: true, photo: "https://www.indianhealthyrecipes.com/wp-content/uploads/2021/05/paneer-bhurji-recipe.jpg" }
     ];
 
     const cart = {};
@@ -140,11 +199,13 @@
       grid.innerHTML = "";
       MENU_ITEMS.forEach(item => {
         const qty = cart[item.id] || 0;
+        const dietClass = item.isVeg ? "veg" : "nonveg";
+        const dietTitle = item.isVeg ? "Veg" : "Non-Veg";
         const box = document.createElement('div');
         box.className = 'item-box' + (qty > 0 ? ' selected-card' : '');
         box.id = 'card-' + item.id;
         box.innerHTML = `
-          <img src="${item.photo}" alt="${item.name}">
+          <img src="${item.photo}" alt="${item.name}" loading="lazy" onerror="this.src='https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=400&q=80';">
           <div class="qty-box">
             <button class="qty-btn" onclick="changeQty(${item.id}, -1)">-</button>
             <span class="qty-val" id="qty-${item.id}">${qty}</span>
@@ -152,7 +213,10 @@
           </div>
           <div class="item-info">
             <div class="item-name">${item.name}</div>
-            <div class="item-price">₹${item.price}</div>
+            <div class="item-bottom-row">
+              <span class="item-price">₹${item.price}</span>
+              <span class="diet-mark ${dietClass}" title="${dietTitle}"></span>
+            </div>
           </div>
         `;
         grid.appendChild(box);
